@@ -5,64 +5,62 @@ Connected to the Pico W via I2C. It automatically detects the sensor, reads lux 
 ![20250731_214606](https://github.com/user-attachments/assets/ab2f1ca3-04bf-40c5-9cb3-9d1789b9229e)
 
 
+## Applications
 
-## Aplicações
+- Didactics (teaching sensors and microcontrollers)
+- Home automation
+- Environmental monitoring
+- Any context requiring accurate ambient light measurement
 
-- Didática (ensino de sensores e microcontroladores)
-- Automação residencial
-- Monitoramento ambiental
-- Qualquer contexto que exija medição precisa de luz ambiente
+## Project Features
 
-## Características do Projeto
+- **Automatic detection** of the sensor's I2C address (LOW: 0x23, HIGH: 0x5C)
+- **Sensor initialization** and configuration for high-resolution continuous mode
+- **Periodic reading** of luminosity values (lux)
+- **Light level classification**: interprets the read value and categorizes it into ranges such as "Total Darkness", "Indoor Environment", "Direct Sun", etc.
+- **Error handling**: detects communication failures and guides the user on possible causes and solutions, in addition to automatically attempting reconnection
 
-- **Detecção automática** do endereço I2C do sensor (LOW: 0x23, HIGH: 0x5C)
-- **Inicialização do sensor** e configuração para modo contínuo de alta resolução
-- **Leitura periódica** dos valores de luminosidade (lux)
-- **Classificação dos níveis de luz**: interpreta o valor lido e categoriza em faixas como “Escuridão Total”, “Ambiente Interno”, “Sol Direto”, etc.
-- **Tratamento de erros**: detecta falhas de comunicação e orienta o usuário sobre possíveis causas e soluções, além de tentar reconectar automaticamente
+## Basic Code Structure
 
-## Estrutura Básica do Código
+1. **Library Inclusion**
+Uses standard C libraries, Pico SDK, and I2C hardware to support communication and peripheral control.
 
-1. **Inclusão de Bibliotecas**  
-   Utiliza bibliotecas padrão do C, Pico SDK e hardware I2C para suportar a comunicação e controle dos periféricos.
+2. **Defining Constants**
+Defines SDA (GPIO 0) and SCL (GPIO 1) pins, bus frequency (400kHz), BH1750 commands, and their possible addresses.
 
-2. **Definição de Constantes**  
-   Define pinos de SDA (GPIO 0) e SCL (GPIO 1), frequência do barramento (400kHz), comandos do BH1750 e seus endereços possíveis.
+3. **I2C Bus Initialization**
+`init_i2c()` function: configures the hardware, defines pins, enables pull-up resistors, and initializes the peripheral.
 
-3. **Inicialização do Barramento I2C**  
-   Função `init_i2c()`: configura o hardware, define pinos, habilita resistores pull-up e inicializa o periférico.
+4. **Sensor Detection and Initialization**
+`detect_bh1750()` function: attempts to communicate at two possible addresses; if successful, records the address.
+`init_bh1750()` function: sends commands to turn on, reset, and configure the sensor.
 
-4. **Detecção e Inicialização do Sensor**  
-   Função `detect_bh1750()`: tenta comunicar nos dois endereços possíveis; em caso de sucesso, registra o endereço.  
-   Função `init_bh1750()`: envia comandos para ligar, resetar e configurar o sensor.
+5. **Luminosity Reading**
+`read_luminosity()` function: reads data from the sensor and converts it to lux using the default conversion factor.
 
-5. **Leitura da Luminosidade**  
-   Função `read_luminosity()`: lê dados do sensor e converte para lux usando o fator de conversão padrão.
+6. **Light Level Classification**
+`classify_light_level()` function: interprets and categorizes the lux value into different light intensity ranges.
 
-6. **Classificação do Nível de Luz**  
-   Função `classify_light_level()`: interpreta e categoriza o valor de lux em diferentes faixas de intensidade luminosa.
-
-7. **Loop Principal**  
-   Após as inicializações, roda em loop contínuo lendo e imprimindo o valor de luminosidade a cada segundo. Se o sensor não for detectado, tenta reconectar continuamente.
+7. **Main Loop**
+After initialization, it runs in a continuous loop, reading and printing the luminosity value every second. If the sensor is not detected, it continuously attempts to reconnect.
 
 
 <img width="1010" height="334" alt="Luminosidade" src="https://github.com/user-attachments/assets/5b9a4fa4-9eb7-427d-b95e-af0b455826be" />
 
-   
 
-## Tratamento de Erros e Resultados Esperados
+## Error Handling and Expected Results
 
-- O sistema imprime em tempo real os valores de luminosidade em lux.
-- Em caso de erro de comunicação, orienta o usuário a verificar conexões, alimentação e resistores pull-up.
-- Tenta reconectar automaticamente caso o sensor não seja detectado.
+- The system prints luminosity values in lux in real time.
+- In case of a communication error, it instructs the user to check connections, power supply, and pull-up resistors.
+- Automatically attempts to reconnect if the sensor is not detected.
 
-### Possíveis Problemas
+### Possible Problems
 
-- Falta de resistores pull-up
-- Conexões inadequadas
-- Alimentação insuficiente
-- Sensor danificado
+- Missing pull-up resistors
+- Improper connections
+- Insufficient power supply
+- Damaged sensor
 
-## Conclusão
+## Conclusion
 
-O projeto apresenta uma solução robusta e didática para medição de luminosidade usando o BH1750 no Raspberry Pi Pico W. Pode ser expandido para aplicações como sistemas de iluminação automática, integração com IoT ou controle ambiental. O código é modular, com documentação clara das etapas, justificativas técnicas e cuidados para garantir confiabilidade e escalabilidade.
+The project presents a robust and educational solution for measuring luminosity using the BH1750 on the Raspberry Pi Pico W. It can be expanded to applications such as automatic lighting systems, IoT integration, or environmental control. The code is modular, with clear documentation of the steps, technical justifications, and care taken to ensure reliability and scalability.
